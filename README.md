@@ -2,7 +2,7 @@
 
 The status page for OTP.com: https://status.otp.com
 
-A GitHub Actions workflow checks the API, the panel and the website every 5 minutes, records the result and publishes the page with GitHub Pages. A commit under `incidents/` on `main` also triggers a run.
+A GitHub Actions workflow checks the API, the panel and the website, records the result and publishes the page with GitHub Pages. An external scheduler starts it every 5 minutes. A commit under `incidents/` on `main` also triggers a run.
 
 ## Reporting an incident
 
@@ -34,11 +34,11 @@ Error rates are back to normal.
 
 ## How it runs
 
-- Schedule: every 5 minutes. GitHub may delay or skip runs, so the page shows a notice when its data is older than 20 minutes.
+- Trigger: an external scheduler calls the workflow every 5 minutes through the GitHub API. If the calls stop, the page shows a notice when its data is older than 20 minutes.
 - Probe targets come from three repository secrets: `PROBE_API_HEALTH_URL`, `PROBE_PANEL_URL`, `PROBE_SITE_URL`. Their values never appear in the repository, the logs or the page.
 - History: 90 days of daily check counts in `history.json` on the `data` branch. That branch holds a single commit that every run rewrites. Do not edit or protect it.
 - For machines: `status.json`, `feed.atom` and `feed.rss` next to the page.
-- GitHub disables scheduled workflows after 60 days without repository activity. If the page goes stale, enable the workflow again in the Actions tab.
+- The scheduler uses a fine grained GitHub token limited to this repository with the permission "Actions: Read and write" (read only is not enough to start a run). If the page goes stale, check the scheduler and that token first.
 
 ## Local
 

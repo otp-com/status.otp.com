@@ -1,14 +1,12 @@
 name: Status
 
 on:
-  # Offset from the top of the hour, the most congested slot
-  schedule:
-    - cron: '2-59/5 * * * *'
   push:
     branches: [main]
-    # Incident commits publish immediately, other pushes wait for the schedule
+    # Incident commits publish immediately, other pushes wait for the next triggered run
     paths:
       - 'incidents/**'
+  # An external cron job calls this every 5 minutes
   workflow_dispatch:
 
 concurrency:
