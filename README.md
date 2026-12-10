@@ -2,7 +2,7 @@
 
 The status page for OTP.com: https://status.otp.com
 
-A GitHub Actions workflow checks the API, the panel and the website every 5 minutes, records the result and publishes the page with GitHub Pages. A push to `main` also triggers a run.
+A GitHub Actions workflow checks the API, the panel and the website every 5 minutes, records the result and publishes the page with GitHub Pages. A commit under `incidents/` on `main` also triggers a run.
 
 ## Reporting an incident
 

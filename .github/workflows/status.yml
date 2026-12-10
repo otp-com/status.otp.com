@@ -6,6 +6,9 @@ on:
     - cron: '2-59/5 * * * *'
   push:
     branches: [main]
+    # Incident commits publish immediately, other pushes wait for the schedule
+    paths:
+      - 'incidents/**'
   workflow_dispatch:
 
 concurrency:
@@ -26,7 +29,7 @@ jobs:
     timeout-minutes: 5
     environment:
       name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+      url: ${{ steps.deployment_retry_2.outputs.page_url || steps.deployment_retry_1.outputs.page_url || steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -74,8 +77,38 @@ jobs:
       - uses: actions/upload-pages-artifact@v5
         with:
           path: dist
+      # The artifact list can lag behind the upload, so deploy is retried with waits
+      # Three attempts plus waits must fit inside the job timeout together with the probe
       - name: Deploy
         id: deployment
         uses: actions/deploy-pages@v5
+        continue-on-error: true
+        with:
+          timeout: 45000
+        env:
+          NODE_OPTIONS: --no-deprecation
+      - name: Wait before first deploy retry
+        if: steps.deployment.outcome == 'failure'
+        run: sleep 10
+      - name: Deploy (first retry)
+        id: deployment_retry_1
+        if: steps.deployment.outcome == 'failure'
+        uses: actions/deploy-pages@v5
+        continue-on-error: true
+        with:
+          timeout: 45000
+        env:
+          NODE_OPTIONS: --no-deprecation
+      - name: Wait before second deploy retry
+        if: steps.deployment.outcome == 'failure' && steps.deployment_retry_1.outcome == 'failure'
+        run: sleep 30
+      - name: Deploy (second retry)
+        id: deployment_retry_2
+        if: steps.deployment.outcome == 'failure' && steps.deployment_retry_1.outcome == 'failure'
+        uses: actions/deploy-pages@v5
+        with:
+          timeout: 45000
+        env:
+          NODE_OPTIONS: --no-deprecation
       - name: Check incidents
         run: node scripts/check-incidents.js
