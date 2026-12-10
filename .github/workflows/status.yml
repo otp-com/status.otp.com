@@ -1,0 +1,79 @@
+name: Status
+
+on:
+  # Offset from the top of the hour, the most congested slot
+  schedule:
+    - cron: '2-59/5 * * * *'
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: status
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+env:
+  DATA_BRANCH: data
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .node-version
+      - name: Restore history
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p .work
+          status=0
+          git ls-remote --exit-code origin "refs/heads/$DATA_BRANCH" > /dev/null || status=$?
+          if [ "$status" -eq 2 ]; then
+            echo "No data branch yet, starting with empty history"
+            exit 0
+          fi
+          if [ "$status" -ne 0 ]; then
+            echo "Could not query the data branch"
+            exit 1
+          fi
+          git fetch --no-tags --depth=1 origin "refs/heads/$DATA_BRANCH"
+          git show FETCH_HEAD:history.json > .work/history.json
+      - name: Probe
+        run: node scripts/probe.js
+        env:
+          PROBE_API_HEALTH_URL: ${{ secrets.PROBE_API_HEALTH_URL }}
+          PROBE_PANEL_URL: ${{ secrets.PROBE_PANEL_URL }}
+          PROBE_SITE_URL: ${{ secrets.PROBE_SITE_URL }}
+      - name: Build
+        run: node scripts/build.js
+      - name: Save history
+        shell: bash
+        env:
+          GIT_AUTHOR_NAME: github-actions[bot]
+          GIT_COMMITTER_NAME: github-actions[bot]
+          GIT_AUTHOR_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
+          GIT_COMMITTER_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
+        run: |
+          set -euo pipefail
+          blob=$(git hash-object -w .work/history.json)
+          tree=$(printf '100644 blob %s\thistory.json\n' "$blob" | git mktree)
+          commit=$(git commit-tree "$tree" -m "Update status history")
+          git push --force origin "$commit:refs/heads/$DATA_BRANCH"
+      - uses: actions/configure-pages@v6
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: dist
+      - name: Deploy
+        id: deployment
+        uses: actions/deploy-pages@v5
