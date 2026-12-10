@@ -7,7 +7,7 @@ const MIN_CELL_CONTRAST = 3;
 const MIN_TEXT_CONTRAST = 4.5;
 const LIGHT_BLOCK = /^:root\{([^}]*)\}/m;
 const DARK_BLOCK = /@media \(prefers-color-scheme:dark\)\{:root\{([^}]*)\}\}/;
-const HEX_CHANNELS = /^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/;
+const HEX_CHANNELS = /^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i;
 const SRGB_LINEAR_THRESHOLD = 0.03928;
 const SRGB_LINEAR_DIVISOR = 12.92;
 const BYTE_MAX = 255;
@@ -15,7 +15,7 @@ const LUMINANCE_WEIGHTS = [0.2126, 0.7152, 0.0722];
 const FLARE = 0.05;
 
 function parseVariables(block) {
-  return Object.fromEntries([...block.matchAll(/--([a-z_-]+):(#[0-9a-f]{6});/g)].map(([, name, value]) => [name, value]));
+  return Object.fromEntries([...block.matchAll(/--([a-z_-]+):([^;]*);/g)].map(([, name, value]) => [name, value]));
 }
 
 function luminance(hex) {
@@ -31,13 +31,25 @@ function contrast(first, second) {
   return (lighter + FLARE) / (darker + FLARE);
 }
 
+// Each scheme is parsed from its own block with no merging, so a missing dark value cannot fall back to the light one.
 const schemes = {
   light: parseVariables(LIGHT_BLOCK.exec(STYLES)[1]),
-  dark: { ...parseVariables(LIGHT_BLOCK.exec(STYLES)[1]), ...parseVariables(DARK_BLOCK.exec(STYLES)[1]) },
+  dark: parseVariables(DARK_BLOCK.exec(STYLES)[1]),
 };
+
+const readVariables = [
+  'bg',
+  ...Object.values(STATUS).flatMap((status) => [`cell-${status}`, `c-${status}`, `on-${status}`]),
+];
 
 for (const [scheme, variables] of Object.entries(schemes)) {
   const statusCells = Object.values(STATUS).filter((status) => status !== STATUS.UNKNOWN);
+
+  test(`${scheme}: every custom property the contrast tests read is a 6 digit hex color in its own block`, () => {
+    for (const name of readVariables) {
+      assert.ok(HEX_CHANNELS.test(variables[name] ?? ''), `${scheme} scheme: --${name} is missing or not a 6 digit hex color`);
+    }
+  });
 
   for (const status of statusCells) {
     test(`${scheme}: ${status} day cell reaches ${MIN_CELL_CONTRAST}:1 against the page`, () => {
