@@ -19,14 +19,14 @@ const DARK = Object.freeze({
   [STATUS.UNKNOWN]: ['#8b949e', DARK_ON],
 });
 
-// Day cells must reach 3:1 against the page surface (WCAG 1.4.11), so they do not reuse the banner colors.
+// Status day cells must reach 3:1 against the page surface (WCAG 1.4.11), so they do not reuse the banner colors; the quiet no data cell is exempt.
 const CELL_LIGHT = Object.freeze({
   [STATUS.OPERATIONAL]: '#1a7f37',
   [STATUS.DEGRADED]: '#9a6700',
   [STATUS.PARTIAL_OUTAGE]: '#bc4c00',
   [STATUS.MAJOR_OUTAGE]: '#cf222e',
   [STATUS.MAINTENANCE]: '#0969da',
-  [STATUS.UNKNOWN]: '#57606a',
+  [STATUS.UNKNOWN]: '#d8dee4',
 });
 
 const CELL_DARK = Object.freeze({
@@ -35,7 +35,7 @@ const CELL_DARK = Object.freeze({
   [STATUS.PARTIAL_OUTAGE]: '#f0883e',
   [STATUS.MAJOR_OUTAGE]: '#ff7b72',
   [STATUS.MAINTENANCE]: '#58a6ff',
-  [STATUS.UNKNOWN]: '#8b949e',
+  [STATUS.UNKNOWN]: '#21262d',
 });
 
 export const PALETTE = Object.freeze({ LIGHT, DARK, CELL_LIGHT, CELL_DARK });
@@ -48,11 +48,7 @@ function statusVariables(palette, cells) {
 
 function cellClasses() {
   return Object.values(STATUS)
-    .map((status) =>
-      status === STATUS.UNKNOWN
-        ? `.cell.s-${status}{background:transparent;border:2px solid var(--cell-${status})}`
-        : `.cell.s-${status}{background:var(--cell-${status})}`,
-    )
+    .map((status) => `.cell.s-${status}{background:var(--cell-${status})}`)
     .join('\n');
 }
 

@@ -37,12 +37,22 @@ const schemes = {
 };
 
 for (const [scheme, variables] of Object.entries(schemes)) {
-  for (const status of Object.values(STATUS)) {
+  const statusCells = Object.values(STATUS).filter((status) => status !== STATUS.UNKNOWN);
+
+  for (const status of statusCells) {
     test(`${scheme}: ${status} day cell reaches ${MIN_CELL_CONTRAST}:1 against the page`, () => {
       const ratio = contrast(variables[`cell-${status}`], variables.bg);
       assert.ok(ratio >= MIN_CELL_CONTRAST, `ratio ${ratio.toFixed(2)}`);
     });
 
+    // The no data cell is exempt from the surface rule: it marks absent information and keeps a text alternative.
+    test(`${scheme}: no data cell is ${MIN_CELL_CONTRAST}:1 apart from the ${status} day cell`, () => {
+      const ratio = contrast(variables[`cell-${STATUS.UNKNOWN}`], variables[`cell-${status}`]);
+      assert.ok(ratio >= MIN_CELL_CONTRAST, `ratio ${ratio.toFixed(2)}`);
+    });
+  }
+
+  for (const status of Object.values(STATUS)) {
     test(`${scheme}: text on the ${status} background reaches ${MIN_TEXT_CONTRAST}:1`, () => {
       const ratio = contrast(variables[`on-${status}`], variables[`c-${status}`]);
       assert.ok(ratio >= MIN_TEXT_CONTRAST, `ratio ${ratio.toFixed(2)}`);
