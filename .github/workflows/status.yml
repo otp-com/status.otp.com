@@ -77,3 +77,5 @@ jobs:
       - name: Deploy
         id: deployment
         uses: actions/deploy-pages@v5
+      - name: Check incidents
+        run: node scripts/check-incidents.js

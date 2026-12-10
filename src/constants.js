@@ -117,6 +117,8 @@ export const FRONT_MATTER_KEY = Object.freeze({
 
 export const FS_NOT_FOUND_CODE = 'ENOENT';
 
+export const FS_IS_DIRECTORY_CODE = 'EISDIR';
+
 export const PAST_INCIDENT_DAYS = 14;
 
 export const STALE_AFTER_MINUTES = 20;
@@ -147,6 +149,14 @@ export const DEFAULT_HISTORY_PATH = '.work/history.json';
 export const DEFAULT_OUT_DIR = 'dist';
 
 export const DEFAULT_INCIDENTS_DIR = 'incidents';
+
+export const WORKFLOW_COMMAND_PREFIX = '::error';
+
+export const INVALID_INCIDENT_TITLE = 'Invalid incident file';
+
+export const GITHUB_ACTIONS_ENV = 'GITHUB_ACTIONS';
+
+export const GITHUB_ACTIONS_TRUE = 'true';
 
 export const MS_PER_MINUTE = 60000;
 

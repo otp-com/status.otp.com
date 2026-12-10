@@ -30,7 +30,7 @@ Error rates are back to normal.
 - To post an update, add a new section. To close the incident, add a section with the state `resolved`.
 - Update text is plain text. Blank lines separate paragraphs.
 - Everything under `incidents/` is published. A complete sample that is not published: `examples/2026-01-15-example-incident.md`.
-- A mistake in a file fails the run: the Actions tab shows the file name and the reason, and the page stays as it was until the file is fixed.
+- A mistake in a file does not stop the page: the broken file is left out, everything else is published, and the run ends as failed. The Actions tab shows the file name and the reason. Until the file is fixed, that incident is missing from the page.
 
 ## How it runs
 

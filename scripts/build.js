@@ -12,7 +12,8 @@ import {
 } from '../src/constants.js';
 import { buildSite } from '../src/build.js';
 import { emptyHistory, parseHistory } from '../src/history.js';
-import { loadIncidents } from '../src/incidents.js';
+import { toLogLine } from '../src/incident-report.js';
+import { readIncidents } from '../src/incidents.js';
 import { parseProbeDocument } from '../src/probe-document.js';
 import { summarize } from '../src/summary.js';
 import { writeSite } from '../src/write-site.js';
@@ -45,7 +46,12 @@ async function main() {
   if (probeText === null) throw new Error(`probe file not found: ${values.probe}`);
   const probeDocument = parseProbeDocument(probeText);
 
-  const incidents = await loadIncidents(values.incidents, { componentIds: COMPONENTS.map((component) => component.id) });
+  const { incidents, errors: incidentErrors } = await readIncidents(values.incidents, {
+    componentIds: COMPONENTS.map((component) => component.id),
+  });
+  for (const error of incidentErrors) {
+    console.error(toLogLine(`incident file skipped: ${error.fileName}: ${error.reason}`));
+  }
 
   const historyText = await readIfExists(values.history);
   const history = historyText === null ? emptyHistory() : parseHistory(historyText);
@@ -57,11 +63,12 @@ async function main() {
   await writeFile(values.history, `${JSON.stringify(result.history, null, JSON_INDENT)}\n`);
 
   for (const line of summarize(result.statusDocument, result.files.size)) console.log(line);
+  if (incidentErrors.length > 0) console.log(`skipped incident files: ${incidentErrors.length}`);
 }
 
 try {
   await main();
 } catch (error) {
-  console.error(`build failed: ${error.message}`);
+  console.error(toLogLine(`build failed: ${error.message}`));
   process.exitCode = 1;
 }

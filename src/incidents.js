@@ -6,6 +6,7 @@ import {
   DOTFILE_PREFIX,
   FRONT_MATTER_DELIMITER,
   FRONT_MATTER_KEY,
+  FS_IS_DIRECTORY_CODE,
   FS_NOT_FOUND_CODE,
   IMPACT,
   INCIDENT_FILE_EXTENSION,
@@ -16,6 +17,8 @@ import {
 const FILE_NAME_PATTERN = /^\d{4}-\d{2}-\d{2}-[a-z0-9]+(?:-[a-z0-9]+)*\.md$/;
 const BAD_FILE_NAME_REASON = 'file name must look like YYYY-MM-DD-short-slug with lowercase letters, digits and hyphens';
 const NESTED_DIRECTORY_REASON = 'incident files must sit directly in the incidents directory';
+const UNREADABLE_FILE_REASON = 'is not a readable file';
+const UNREADABLE_FILE_CODES = Object.freeze([FS_IS_DIRECTORY_CODE, FS_NOT_FOUND_CODE]);
 const LINE_BREAK = /\r?\n/;
 const BOM_CODE_POINT = 0xfeff;
 const BOM_LENGTH = 1;
@@ -243,12 +246,12 @@ export function parseIncident(text, fileName, { componentIds }) {
   };
 }
 
-export async function loadIncidents(dir, { componentIds }) {
+export async function readIncidents(dir, { componentIds }) {
   let entries;
   try {
     entries = await readdir(dir, { withFileTypes: true });
   } catch (error) {
-    if (error.code === FS_NOT_FOUND_CODE) return [];
+    if (error.code === FS_NOT_FOUND_CODE) return { incidents: [], errors: [] };
     throw error;
   }
 
@@ -268,7 +271,14 @@ export async function loadIncidents(dir, { componentIds }) {
       errors.push(new IncidentError(name, BAD_FILE_NAME_REASON));
       continue;
     }
-    const text = await readFile(path.join(dir, name), 'utf8');
+    let text;
+    try {
+      text = await readFile(path.join(dir, name), 'utf8');
+    } catch (error) {
+      if (!UNREADABLE_FILE_CODES.includes(error.code)) throw error;
+      errors.push(new IncidentError(name, UNREADABLE_FILE_REASON));
+      continue;
+    }
     try {
       incidents.push(parseIncident(text, name, { componentIds }));
     } catch (error) {
@@ -276,10 +286,16 @@ export async function loadIncidents(dir, { componentIds }) {
       errors.push(error);
     }
   }
-  if (errors.length > 0) throw new IncidentsError(errors);
 
-  return incidents.sort((a, b) => {
+  incidents.sort((a, b) => {
     if (a.startedAt !== b.startedAt) return a.startedAt < b.startedAt ? 1 : -1;
     return a.id < b.id ? 1 : -1;
   });
+  return { incidents, errors };
+}
+
+export async function loadIncidents(dir, options) {
+  const { incidents, errors } = await readIncidents(dir, options);
+  if (errors.length > 0) throw new IncidentsError(errors);
+  return incidents;
 }

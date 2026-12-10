@@ -1,12 +1,12 @@
 import assert from 'node:assert/strict';
-import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, readFile, rm, symlink, writeFile } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { COMPONENTS } from '../config/components.js';
 import { DEFAULT_INCIDENTS_DIR, IMPACT, INCIDENT_STATE } from '../src/constants.js';
-import { IncidentError, IncidentsError, loadIncidents, parseIncident } from '../src/incidents.js';
+import { IncidentError, IncidentsError, loadIncidents, parseIncident, readIncidents } from '../src/incidents.js';
 
 const FILE = '2026-12-01-api-delay.md';
 const componentIds = COMPONENTS.map((component) => component.id);
@@ -405,6 +405,66 @@ test('loadIncidents throws one IncidentsError listing every bad file', () =>
       return true;
     });
   }));
+
+test('readIncidents returns valid incidents in order plus one error per bad entry', () =>
+  withTempDir(async (dir) => {
+    await writeFile(path.join(dir, '2026-11-01-older.md'), `${FRONT}\n## 2026-11-01T09:00Z resolved\nOld.\n`);
+    await writeFile(path.join(dir, '2026-12-01-newer.md'), CANONICAL);
+    await writeFile(path.join(dir, '2026-12-02-bad-one.md'), 'no front matter');
+    await writeFile(path.join(dir, 'notes.txt'), CANONICAL);
+
+    const { incidents, errors } = await readIncidents(dir, options);
+    assert.deepEqual(
+      incidents.map((incident) => incident.id),
+      ['2026-12-01-newer', '2026-11-01-older'],
+    );
+    assert.deepEqual(errors.map((error) => error.fileName), ['2026-12-02-bad-one.md', 'notes.txt']);
+    assert.ok(errors.every((error) => error instanceof IncidentError));
+    assert.ok(errors[0].reason.includes('missing opening'));
+    assert.ok(errors[1].reason.includes(BAD_FILE_NAME));
+
+    await assert.rejects(loadIncidents(dir, options), (error) => {
+      assert.ok(error instanceof IncidentsError);
+      assert.deepEqual(error.errors.map((item) => item.fileName), ['2026-12-02-bad-one.md', 'notes.txt']);
+      return true;
+    });
+  }));
+
+test('readIncidents returns empty arrays for a missing directory', () =>
+  withTempDir(async (dir) => {
+    assert.deepEqual(await readIncidents(path.join(dir, 'missing'), options), { incidents: [], errors: [] });
+  }));
+
+const UNREADABLE_REASON = 'is not a readable file';
+const SYMLINK_SKIP_REASON = 'symlink creation is not permitted on this platform';
+
+for (const [label, makeTarget] of [
+  ['a directory', async (dir) => {
+    const target = path.join(dir, 'target-dir');
+    await mkdir(target);
+    return target;
+  }],
+  ['a missing target', async (dir) => path.join(dir, 'missing-target')],
+]) {
+  test(`an incident named symlink pointing to ${label} is one IncidentError and does not stop the rest`, (t) =>
+    withTempDir(async (dir) => {
+      const link = '2026-12-05-linked.md';
+      await writeFile(path.join(dir, '2026-12-01-newer.md'), CANONICAL);
+      try {
+        await symlink(await makeTarget(dir), path.join(dir, link));
+      } catch {
+        t.skip(SYMLINK_SKIP_REASON);
+        return;
+      }
+      const { incidents, errors } = await readIncidents(dir, options);
+      assert.deepEqual(incidents.map((incident) => incident.id), ['2026-12-01-newer']);
+      const linkErrors = errors.filter((error) => error.fileName === link);
+      assert.equal(linkErrors.length, 1);
+      assert.ok(linkErrors[0] instanceof IncidentError);
+      assert.equal(linkErrors[0].reason, UNREADABLE_REASON);
+      await assert.rejects(loadIncidents(dir, options), IncidentsError);
+    }));
+}
 
 const EXAMPLE_DIR = 'examples';
 const EXAMPLE_FILE = '2026-01-15-example-incident.md';
