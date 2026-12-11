@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "updatedAt": "2026-12-11T06:08:16.945Z",
+  "days": {
+    "2026-12-10": {
+      "api": {
+        "operational": 6
+      },
+      "panel": {
+        "operational": 6
+      },
+      "website": {
+        "operational": 6
+      }
+    },
+    "2026-12-11": {
+      "api": {
+        "operational": 1
+      },
+      "panel": {
+        "operational": 1
+      },
+      "website": {
+        "operational": 1
+      }
+    }
+  }
+}
