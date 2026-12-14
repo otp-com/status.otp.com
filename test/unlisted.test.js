@@ -35,7 +35,11 @@ const LOCAL_COMPONENTS = Object.freeze([LISTED_API, LISTED_HTTP, UNLISTED]);
 const LISTED_IDS = [LISTED_API.id, LISTED_HTTP.id];
 const ALL_IDS = LOCAL_COMPONENTS.map((component) => component.id);
 const REAL_LISTED_IDS = ['api', 'panel', 'website'];
-const REAL_UNLISTED = COMPONENTS.find((component) => component.listed === false);
+const REAL_SMS_ID = 'sms';
+const REAL_WHATSAPP_ID = 'whatsapp';
+const REAL_EMAIL_ID = 'email';
+const REAL_UNLISTED_IDS = [REAL_SMS_ID, REAL_WHATSAPP_ID, 'telegram', REAL_EMAIL_ID];
+const REAL_UNLISTED = COMPONENTS.find((component) => component.id === REAL_WHATSAPP_ID);
 
 function probe(components = LOCAL_COMPONENTS) {
   const document = fixtureProbeDocument(CHECKED_AT, components);
@@ -212,4 +216,38 @@ test('fixture build shows the open unlisted incident in the banner while listing
   assert.equal(barCount(index), REAL_LISTED_IDS.length);
   assert.ok(!index.includes(`<span>${REAL_UNLISTED.name}</span>`));
   assert.ok(!index.includes(`aria-label="${REAL_UNLISTED.name}`));
+});
+
+test('real config: four unlisted manual channels can be named without appearing as components', () => {
+  const listedIds = listedComponents(COMPONENTS).map((component) => component.id);
+  const unlisted = COMPONENTS.filter((component) => !isListed(component));
+  assert.deepEqual(listedIds, REAL_LISTED_IDS);
+  assert.deepEqual(unlisted.map((component) => component.id), REAL_UNLISTED_IDS);
+  for (const component of unlisted) {
+    assert.equal(component.kind, COMPONENT_KIND.MANUAL);
+    assert.ok(!('env' in component));
+    assert.ok(!('maintenanceKey' in component));
+  }
+
+  const named = unlisted.filter((component) => component.id === REAL_SMS_ID || component.id === REAL_EMAIL_ID);
+  const open = incident({
+    components: named.map((component) => component.id),
+    impact: IMPACT.DEGRADED,
+    ids: COMPONENTS.map((component) => component.id),
+  });
+  const { files, history } = buildSite({
+    components: COMPONENTS,
+    site: SITE,
+    probeDocument: probe(listedComponents(COMPONENTS)),
+    history: emptyHistory(),
+    incidents: [open],
+    now: NOW,
+  });
+  const index = files.get(OUTPUT_FILE.INDEX);
+  const document = JSON.parse(files.get(OUTPUT_FILE.STATUS_JSON));
+  assert.equal(document.overall.status, STATUS.DEGRADED);
+  for (const id of REAL_LISTED_IDS) assert.equal(statusOf(document, id), STATUS.OPERATIONAL);
+  assert.deepEqual(document.components.map((component) => component.id), REAL_LISTED_IDS);
+  for (const entry of Object.values(history.days)) assert.deepEqual(Object.keys(entry), REAL_LISTED_IDS);
+  assert.ok(index.includes(`${TEXT.AFFECTED}: ${named.map((component) => component.name).join(', ')}`));
 });

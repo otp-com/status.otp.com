@@ -25,7 +25,7 @@ Error rates are back to normal.
 ```
 
 - `impact`: `degraded`, `partial_outage`, `major_outage` or `maintenance`.
-- `components`: one or more of `api`, `panel`, `website`, `whatsapp`, separated by commas. `whatsapp` is not shown in the component list; it exists so an incident can name it.
+- `components`: one or more of `api`, `panel`, `website`, `sms`, `whatsapp`, `telegram`, `email`, separated by commas. The four channels are not shown in the component list; they exist so an incident can name them.
 - Each update starts with `## <time> <state>`. The time is UTC and ends with `Z`. The state is `investigating`, `identified`, `monitoring` or `resolved`.
 - To post an update, add a new section. To close the incident, add a section with the state `resolved`.
 - Update text is plain text. Blank lines separate paragraphs. A full https URL in the text becomes a link.
