@@ -47,7 +47,7 @@ export function renderPage({ site, title, description, canonicalUrl, root, body,
 <body>
 <div class="wrap">
 <header class="site-header">
-<h1 class="wordmark"><a href="${escapeHtml(`${root}${OUTPUT_FILE.INDEX}`)}">${escapeHtml(site.name)}</a></h1>
+<h1 class="wordmark"><a href="${escapeHtml(`${root}${OUTPUT_FILE.INDEX}`)}">${escapeHtml(site.heading)}</a></h1>
 </header>
 <div class="stale" role="status" hidden ${GENERATED_ATTRIBUTE}="${now.toISOString()}">${escapeHtml(TEXT.STALE_BANNER)}</div>
 <main>

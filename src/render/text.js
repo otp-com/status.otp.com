@@ -29,4 +29,7 @@ export const TEXT = Object.freeze({
   LINK_ATOM: 'Atom feed',
   LINK_RSS: 'RSS feed',
   FEED_SUFFIX: 'incidents',
+  TITLE_SEPARATOR: ' | ',
+  INCIDENT_REPORT_PREFIX: 'Incident report:',
+  CURRENT_STATE_PREFIX: 'Current state:',
 });

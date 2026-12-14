@@ -122,8 +122,8 @@ ${renderFooter(probeDocument, now)}`;
 
   return renderPage({
     site,
-    title: site.name,
-    description: `${site.name}: ${overall.description}`,
+    title: site.title,
+    description: site.description,
     canonicalUrl: `${site.url}/`,
     root: '',
     body,
