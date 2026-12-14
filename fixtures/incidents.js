@@ -26,13 +26,13 @@ export function fixtureIncidentFiles(now) {
   const ago = (ms) => new Date(now.getTime() - ms);
   const specs = [
     {
-      slug: 'website-slow-pages',
-      title: 'Slow website pages <partial>',
+      slug: 'whatsapp-delivery-delay',
+      title: 'Delayed WhatsApp messages <partial>',
       impact: IMPACT.PARTIAL_OUTAGE,
-      components: ['website'],
+      components: ['whatsapp'],
       updates: [
-        { at: ago(40 * MS_PER_MINUTE), state: INCIDENT_STATE.INVESTIGATING, paragraphs: ['Some website pages take longer than 30s to load & we are investigating.'] },
-        { at: ago(15 * MS_PER_MINUTE), state: INCIDENT_STATE.IDENTIFIED, paragraphs: ['The hosting provider reported a "capacity" problem.\nWe are rerouting traffic.'] },
+        { at: ago(40 * MS_PER_MINUTE), state: INCIDENT_STATE.INVESTIGATING, paragraphs: ['Some WhatsApp messages take longer than 30s to arrive & we are investigating.'] },
+        { at: ago(15 * MS_PER_MINUTE), state: INCIDENT_STATE.IDENTIFIED, paragraphs: ['The messaging provider reported a "capacity" problem.\nWe are rerouting traffic.'] },
       ],
     },
     {

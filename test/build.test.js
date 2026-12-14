@@ -22,6 +22,7 @@ import {
   COMPONENT_KIND,
 } from '../src/constants.js';
 import { buildSite } from '../src/build.js';
+import { listedComponents } from '../src/components.js';
 import { emptyHistory, utcDay } from '../src/history.js';
 import { incidentPagePath } from '../src/render/incident-parts.js';
 import { TEXT } from '../src/render/text.js';
@@ -177,7 +178,7 @@ test('each component bar has one cell per retained day and uptime is shown', () 
   const { files } = buildFixtureSite(NOW);
   const index = files.get(OUTPUT_FILE.INDEX);
   const bars = index.split('<div class="bar"').slice(1);
-  assert.equal(bars.length, COMPONENTS.length);
+  assert.equal(bars.length, listedComponents(COMPONENTS).length);
   for (const bar of bars) {
     const cells = bar.slice(0, bar.indexOf('</div>')).split('<span class="cell').length - 1;
     assert.equal(cells, HISTORY_RETENTION_DAYS);

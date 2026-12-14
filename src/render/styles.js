@@ -90,13 +90,17 @@ ${cellClasses()}
 .cap-narrow{display:none}
 .legend{list-style:none;display:flex;flex-wrap:wrap;gap:8px 20px;margin:12px 0 0;padding:0;color:var(--muted);font-size:.875rem}
 .legend li{display:inline-flex;align-items:center;gap:6px}
-.card{margin:12px 0;padding:12px 16px;border:1px solid var(--border);border-left:6px solid var(--st);border-radius:6px;background:var(--card)}
-.card :is(h2,h3,h4){margin:0 0 6px;border:0;padding:0;font-size:1.1rem}
+.card{margin:12px 0;padding:20px;border:1px solid var(--border);border-left:6px solid var(--st);border-radius:6px;background:var(--card)}
+.card :is(h2,h3,h4){margin:0 0 8px;border:0;padding:0;font-size:1.1rem}
 .pill{display:inline-block;padding:0 8px;border-radius:999px;background:var(--st);color:var(--on);font-size:.8125rem;font-weight:600}
-.meta{margin:4px 0;color:var(--muted);font-size:.875rem}
-.update{margin:12px 0 0}
-.update p{margin:4px 0;white-space:pre-line}
-.update .when{color:var(--muted);font-size:.875rem}
+.meta{margin:8px 0 0;color:var(--muted);font-size:.875rem}
+.update{margin:20px 0 0}
+.update+.update{padding-top:20px;border-top:1px solid var(--border)}
+.update p{margin:8px 0 0;line-height:1.6;white-space:pre-line}
+.update .when{margin:0;color:var(--muted);font-size:.875rem}
+.update .when strong{color:var(--fg);font-weight:600}
+.update .when+p{margin-top:4px}
+.update a{text-decoration:underline;text-underline-offset:2px;overflow-wrap:anywhere}
 .muted{color:var(--muted)}
 .site-footer{margin-top:40px;padding-top:16px;border-top:1px solid var(--border);color:var(--muted);font-size:.875rem}
 .site-footer p{margin:4px 0}

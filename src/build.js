@@ -1,4 +1,5 @@
 import { OUTPUT_FILE, STATUS, STATUS_JSON_SCHEMA_VERSION } from './constants.js';
+import { listedComponents } from './components.js';
 import { recordCheck } from './history.js';
 import { mergeComponentStatuses, overallStatus } from './status.js';
 import { renderAtom, renderRss } from './render/feeds.js';
@@ -14,7 +15,7 @@ function buildStatusDocument({ components, site, probeDocument, shown, overall, 
     generatedAt: now.toISOString(),
     checkedAt: probeDocument.checkedAt,
     overall,
-    components: components.map((component) => ({
+    components: listedComponents(components).map((component) => ({
       id: component.id,
       name: component.name,
       status: shown[component.id],
@@ -41,7 +42,10 @@ export function buildSite({ components, site, probeDocument, history, incidents,
   }
   const shown = mergeComponentStatuses(components, probeStatuses, incidents);
   const overall = overallStatus(shown);
-  const updatedHistory = recordCheck(history, shown, new Date(probeDocument.checkedAt));
+  const shownListed = Object.fromEntries(
+    listedComponents(components).map((component) => [component.id, shown[component.id]]),
+  );
+  const updatedHistory = recordCheck(history, shownListed, new Date(probeDocument.checkedAt));
 
   const statusDocument = buildStatusDocument({ components, site, probeDocument, shown, overall, incidents, now });
 

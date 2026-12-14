@@ -1,5 +1,5 @@
 import { FEED_EMPTY_UPDATED, FEED_MAX_ENTRIES, INCIDENT_STATE_LABEL, OUTPUT_FILE } from '../constants.js';
-import { escapeHtml, escapeXml } from './escape.js';
+import { escapeHtml, escapeXml, renderInlineText } from './escape.js';
 import { formatUtc } from './format.js';
 import { incidentPagePath } from './incident-parts.js';
 import { TEXT } from './text.js';
@@ -27,7 +27,7 @@ function contentHtml(incident) {
     .map((update) => {
       const heading = `<p><strong>${escapeHtml(INCIDENT_STATE_LABEL[update.state])}</strong> ${escapeHtml(formatUtc(new Date(update.at)))}</p>`;
       const paragraphs = update.paragraphs
-        .map((paragraph) => `<p>${escapeHtml(paragraph).replaceAll('\n', '<br>')}</p>`)
+        .map((paragraph) => `<p>${renderInlineText(paragraph).replaceAll('\n', '<br>')}</p>`)
         .join('');
       return `${heading}${paragraphs}`;
     })

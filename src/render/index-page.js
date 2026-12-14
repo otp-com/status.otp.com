@@ -7,6 +7,7 @@ import {
   STATUS,
   STATUS_LABEL,
 } from '../constants.js';
+import { listedComponents } from '../components.js';
 import { componentHistory, dayWindow, formatUptime, utcDay } from '../history.js';
 import { escapeHtml } from './escape.js';
 import { renderIcon } from './icons.js';
@@ -100,7 +101,7 @@ ${links}
 }
 
 export function renderIndexPage({ site, components, shown, overall, history, incidents, probeDocument, now }) {
-  const rows = components
+  const rows = listedComponents(components)
     .map((component) =>
       renderComponentRow(component, shown[component.id], componentHistory(history, component.id, now)),
     )

@@ -183,6 +183,24 @@ export const COMPONENT_LIST_OPEN = '[';
 
 export const COMPONENT_LIST_CLOSE = ']';
 
+export const LINK_URL_SCHEME = 'https://';
+
+export const LINK_URL_PATTERN_SOURCE = 'https:\\/\\/[A-Za-z0-9\\-._~:/?#[\\]@!$&()*+,;=%]+';
+
+export const LINK_URL_PATTERN_FLAGS = 'g';
+
+export const LINK_LEFT_BLOCKER = /[A-Za-z0-9]/;
+
+export const LINK_RIGHT_WHITESPACE = /[ \t\n\v\f\r]/;
+
+export const LINK_RIGHT_TERMINATORS = '"\'<>`';
+
+export const LINK_TRAILING_PUNCTUATION = '.,;:!?';
+
+export const LINK_HOST_END = /[/?#]/;
+
+export const LINK_REL = 'noopener noreferrer nofollow';
+
 export const HEADING_LEVEL = Object.freeze({
   OPEN_INCIDENT: 3,
   PAST_INCIDENT: 4,

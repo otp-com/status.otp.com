@@ -1,5 +1,5 @@
 import { INCIDENT_PAGE_EXTENSION, INCIDENT_STATE_LABEL, OUTPUT_FILE, STATUS_LABEL } from '../constants.js';
-import { escapeHtml } from './escape.js';
+import { escapeHtml, renderInlineText } from './escape.js';
 import { renderTime } from './layout.js';
 import { TEXT } from './text.js';
 
@@ -13,7 +13,7 @@ export function componentNames(incident, components) {
 }
 
 export function renderParagraphs(paragraphs) {
-  return paragraphs.map((paragraph) => `<p>${escapeHtml(paragraph)}</p>`).join('\n');
+  return paragraphs.map((paragraph) => `<p>${renderInlineText(paragraph)}</p>`).join('\n');
 }
 
 export function renderUpdates(incident) {

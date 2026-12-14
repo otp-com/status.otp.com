@@ -1,4 +1,5 @@
 import { HISTORY_SCHEMA_VERSION, STATUS } from '../src/constants.js';
+import { listedComponents } from '../src/components.js';
 import { dayWindow } from '../src/history.js';
 import { FIXTURE_MAINTENANCE_COMPONENT_ID } from './probe.js';
 
@@ -29,7 +30,8 @@ function mulberry32(seed) {
   };
 }
 
-export function fixtureHistory(now, components) {
+export function fixtureHistory(now, allComponents) {
+  const components = listedComponents(allComponents);
   const random = mulberry32(SEED);
   const window = dayWindow(now);
   const emptyComponent = components.at(-1);

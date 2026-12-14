@@ -6,6 +6,7 @@ import path from 'node:path';
 import { test } from 'node:test';
 import { promisify } from 'node:util';
 import { COMPONENTS } from '../config/components.js';
+import { listedComponents } from '../src/components.js';
 import {
   DEFAULT_INCIDENTS_DIR,
   GITHUB_ACTIONS_ENV,
@@ -111,7 +112,8 @@ test('build leaves a malformed incident out, publishes the rest and records hist
 
     const history = JSON.parse(await readFile(paths.history, 'utf8'));
     const [counts] = Object.values(history.days);
-    for (const component of COMPONENTS) {
+    assert.deepEqual(Object.keys(counts), listedComponents(COMPONENTS).map((component) => component.id));
+    for (const component of listedComponents(COMPONENTS)) {
       const total = Object.values(counts[component.id]).reduce((sum, count) => sum + count, 0);
       assert.equal(total, 1, component.id);
     }
