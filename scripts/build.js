@@ -15,6 +15,7 @@ import { emptyHistory, parseHistory } from '../src/history.js';
 import { toLogLine } from '../src/incident-report.js';
 import { readIncidents } from '../src/incidents.js';
 import { parseProbeDocument } from '../src/probe-document.js';
+import { mergeStaticFiles, readStaticFiles } from '../src/static-files.js';
 import { summarize } from '../src/summary.js';
 import { writeSite } from '../src/write-site.js';
 
@@ -57,12 +58,13 @@ async function main() {
   const history = historyText === null ? emptyHistory() : parseHistory(historyText);
 
   const result = buildSite({ components: COMPONENTS, site: SITE, probeDocument, history, incidents, now });
-  await writeSite(values.out, result.files);
+  const files = mergeStaticFiles(result.files, await readStaticFiles());
+  await writeSite(values.out, files);
 
   await mkdir(dirname(values.history), { recursive: true });
   await writeFile(values.history, `${JSON.stringify(result.history, null, JSON_INDENT)}\n`);
 
-  for (const line of summarize(result.statusDocument, result.files.size)) console.log(line);
+  for (const line of summarize(result.statusDocument, files.size)) console.log(line);
   if (incidentErrors.length > 0) console.log(`skipped incident files: ${incidentErrors.length}`);
 }
 

@@ -17,7 +17,7 @@ function contentSecurityPolicy() {
     "default-src 'none'",
     `style-src ${cspHash(STYLES)}`,
     `script-src ${cspHash(CLIENT_SCRIPT)}`,
-    'img-src data:',
+    "img-src 'self'",
     "base-uri 'none'",
     "form-action 'none'",
   ].join('; ');
@@ -29,7 +29,7 @@ export function renderTime(date, { local = true } = {}) {
 }
 
 export function renderPage({ site, title, description, canonicalUrl, root, body, now }) {
-  const feedHref = (file) => escapeHtml(`${root}${file}`);
+  const rootHref = (file) => escapeHtml(`${root}${file}`);
   return `<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -39,9 +39,10 @@ export function renderPage({ site, title, description, canonicalUrl, root, body,
 <title>${escapeHtml(title)}</title>
 <meta name="description" content="${escapeHtml(description)}">
 <link rel="canonical" href="${escapeHtml(canonicalUrl)}">
-<link rel="icon" href="data:,">
-<link rel="alternate" type="application/atom+xml" title="${escapeHtml(`${site.name} ${TEXT.FEED_SUFFIX}`)}" href="${feedHref(OUTPUT_FILE.FEED_ATOM)}">
-<link rel="alternate" type="application/rss+xml" title="${escapeHtml(`${site.name} ${TEXT.FEED_SUFFIX}`)}" href="${feedHref(OUTPUT_FILE.FEED_RSS)}">
+<link rel="icon" href="${rootHref(OUTPUT_FILE.FAVICON_ICO)}" sizes="32x32">
+<link rel="icon" type="image/svg+xml" href="${rootHref(OUTPUT_FILE.FAVICON_SVG)}">
+<link rel="alternate" type="application/atom+xml" title="${escapeHtml(`${site.name} ${TEXT.FEED_SUFFIX}`)}" href="${rootHref(OUTPUT_FILE.FEED_ATOM)}">
+<link rel="alternate" type="application/rss+xml" title="${escapeHtml(`${site.name} ${TEXT.FEED_SUFFIX}`)}" href="${rootHref(OUTPUT_FILE.FEED_RSS)}">
 <style>${STYLES}</style>
 </head>
 <body>

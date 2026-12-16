@@ -16,6 +16,7 @@ import {
   PROBE_RESULT_SCHEMA_VERSION,
   STATUS,
 } from '../src/constants.js';
+import { STATIC_DIR } from '../src/static-files.js';
 
 const run = promisify(execFile);
 const BUILD_SCRIPT = path.resolve('scripts/build.js');
@@ -106,6 +107,11 @@ test('build leaves a malformed incident out, publishes the rest and records hist
     const index = await readFile(path.join(paths.out, OUTPUT_FILE.INDEX), 'utf8');
     assert.ok(index.includes(GOOD_TITLE));
     assert.ok(!index.includes(BAD_TITLE));
+    for (const name of [OUTPUT_FILE.FAVICON_ICO, OUTPUT_FILE.FAVICON_SVG]) {
+      assert.ok(await exists(path.join(paths.out, name)), name);
+    }
+    const ico = await readFile(path.join(paths.out, OUTPUT_FILE.FAVICON_ICO));
+    assert.ok(ico.equals(await readFile(path.join(STATIC_DIR, OUTPUT_FILE.FAVICON_ICO))));
     const pageDir = path.join(paths.out, OUTPUT_FILE.INCIDENTS_DIR);
     assert.ok(await exists(path.join(pageDir, GOOD_FILE.replace('.md', INCIDENT_PAGE_EXTENSION))));
     assert.ok(!(await exists(path.join(pageDir, BAD_FILE.replace('.md', INCIDENT_PAGE_EXTENSION)))));

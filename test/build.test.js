@@ -211,6 +211,26 @@ test('CSP hashes match the inline style and script of index and incident pages',
   }
 });
 
+test('index and incident pages link both favicons with the right prefix and no empty icon', () => {
+  const pages = PAGES();
+  const incidentPages = pages.filter(([name]) => name.startsWith(`${OUTPUT_FILE.INCIDENTS_DIR}/`));
+  assert.ok(incidentPages.length > 0);
+  for (const [name, html] of pages) {
+    const root = name.startsWith(`${OUTPUT_FILE.INCIDENTS_DIR}/`) ? '../' : '';
+    const ico = `<link rel="icon" href="${root}${OUTPUT_FILE.FAVICON_ICO}" sizes="32x32">`;
+    const svg = `<link rel="icon" type="image/svg+xml" href="${root}${OUTPUT_FILE.FAVICON_SVG}">`;
+    assert.ok(html.includes(`${ico}\n${svg}`), `${name} favicon links`);
+    assert.ok(!html.includes('href="data:,"'), `${name} empty icon`);
+  }
+});
+
+test('CSP allows same origin images', () => {
+  for (const [name, html] of PAGES()) {
+    const meta = /<meta http-equiv="Content-Security-Policy" content="([^"]*)"/.exec(html)[1];
+    assert.ok(meta.includes('img-src &#39;self&#39;;'), `${name} img-src`);
+  }
+});
+
 test('pages use no style attributes, no inline handlers and exactly one script', () => {
   for (const [name, html] of PAGES()) {
     const tags = html.replace(/<style>[^]*?<\/style>/, '').replace(/<script>[^]*?<\/script>/, '');

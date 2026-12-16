@@ -38,6 +38,7 @@ Error rates are back to normal.
 - Probe targets come from three repository secrets: `PROBE_API_HEALTH_URL`, `PROBE_PANEL_URL`, `PROBE_SITE_URL`. Their values never appear in the repository, the logs or the page.
 - History: 90 days of daily check counts in `history.json` on the `data` branch. That branch holds a single commit that every run rewrites. Do not edit or protect it.
 - For machines: `status.json`, `feed.atom` and `feed.rss` next to the page.
+- Favicon: `favicon.ico` and `favicon.svg` live in `static/` and are copied to the site root as is.
 - The scheduler uses a fine grained GitHub token limited to this repository with the permission "Actions: Read and write" (read only is not enough to start a run). If the page goes stale, check the scheduler and that token first.
 
 ## Local

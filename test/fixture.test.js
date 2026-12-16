@@ -1,12 +1,13 @@
 import assert from 'node:assert/strict';
 import { execFile } from 'node:child_process';
-import { mkdtemp, rm } from 'node:fs/promises';
+import { mkdtemp, readFile, rm } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { test } from 'node:test';
 import { promisify } from 'node:util';
 import { readTree } from '../fixtures/read-tree.js';
 import { OUTPUT_FILE } from '../src/constants.js';
+import { STATIC_DIR } from '../src/static-files.js';
 
 const run = promisify(execFile);
 const FIXTURE_SCRIPT = path.resolve('scripts/fixture.js');
@@ -29,6 +30,10 @@ test('fixture pipeline writes the full site and is deterministic for a fixed now
     }
     const pages = [...first.keys()].filter((name) => name.startsWith(`${OUTPUT_FILE.INCIDENTS_DIR}/`));
     assert.equal(pages.length, FIXTURE_INCIDENT_COUNT);
+
+    for (const name of [OUTPUT_FILE.FAVICON_ICO, OUTPUT_FILE.FAVICON_SVG]) assert.ok(first.has(name), name);
+    const written = await readFile(path.join(root, 'a', OUTPUT_FILE.FAVICON_ICO));
+    assert.ok(written.equals(await readFile(path.join(STATIC_DIR, OUTPUT_FILE.FAVICON_ICO))));
 
     assert.deepEqual([...second.keys()].sort(), [...first.keys()].sort());
     for (const [name, content] of first) assert.equal(second.get(name), content, name);

@@ -140,6 +140,8 @@ export const OUTPUT_FILE = Object.freeze({
   FEED_ATOM: 'feed.atom',
   FEED_RSS: 'feed.rss',
   INCIDENTS_DIR: 'incidents',
+  FAVICON_SVG: 'favicon.svg',
+  FAVICON_ICO: 'favicon.ico',
 });
 
 export const INCIDENT_PAGE_EXTENSION = '.html';
@@ -149,6 +151,8 @@ export const DEFAULT_HISTORY_PATH = '.work/history.json';
 export const DEFAULT_OUT_DIR = 'dist';
 
 export const DEFAULT_INCIDENTS_DIR = 'incidents';
+
+export const DEFAULT_STATIC_DIR = 'static';
 
 export const WORKFLOW_COMMAND_PREFIX = '::error';
 
