@@ -1,0 +1,72 @@
+{
+  "schemaVersion": 1,
+  "updatedAt": "2026-12-19T16:15:19.755Z",
+  "days": {
+    "2026-12-14": {
+      "api": {
+        "operational": 142
+      },
+      "panel": {
+        "operational": 142
+      },
+      "website": {
+        "operational": 142
+      }
+    },
+    "2026-12-15": {
+      "api": {
+        "operational": 287
+      },
+      "panel": {
+        "operational": 287
+      },
+      "website": {
+        "operational": 287
+      }
+    },
+    "2026-12-16": {
+      "api": {
+        "operational": 288
+      },
+      "panel": {
+        "operational": 288
+      },
+      "website": {
+        "operational": 288
+      }
+    },
+    "2026-12-17": {
+      "api": {
+        "operational": 287
+      },
+      "panel": {
+        "operational": 287
+      },
+      "website": {
+        "operational": 287
+      }
+    },
+    "2026-12-18": {
+      "api": {
+        "operational": 285
+      },
+      "panel": {
+        "operational": 285
+      },
+      "website": {
+        "operational": 285
+      }
+    },
+    "2026-12-19": {
+      "api": {
+        "operational": 195
+      },
+      "panel": {
+        "operational": 195
+      },
+      "website": {
+        "operational": 195
+      }
+    }
+  }
+}
