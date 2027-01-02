@@ -1,0 +1,226 @@
+{
+  "schemaVersion": 1,
+  "updatedAt": "2027-01-02T17:40:15.658Z",
+  "days": {
+    "2026-12-14": {
+      "api": {
+        "operational": 142
+      },
+      "panel": {
+        "operational": 142
+      },
+      "website": {
+        "operational": 142
+      }
+    },
+    "2026-12-15": {
+      "api": {
+        "operational": 287
+      },
+      "panel": {
+        "operational": 287
+      },
+      "website": {
+        "operational": 287
+      }
+    },
+    "2026-12-16": {
+      "api": {
+        "operational": 288
+      },
+      "panel": {
+        "operational": 288
+      },
+      "website": {
+        "operational": 288
+      }
+    },
+    "2026-12-17": {
+      "api": {
+        "operational": 287
+      },
+      "panel": {
+        "operational": 287
+      },
+      "website": {
+        "operational": 287
+      }
+    },
+    "2026-12-18": {
+      "api": {
+        "operational": 285
+      },
+      "panel": {
+        "operational": 285
+      },
+      "website": {
+        "operational": 285
+      }
+    },
+    "2026-12-19": {
+      "api": {
+        "operational": 287
+      },
+      "panel": {
+        "operational": 287
+      },
+      "website": {
+        "operational": 287
+      }
+    },
+    "2026-12-20": {
+      "api": {
+        "operational": 288
+      },
+      "panel": {
+        "operational": 288
+      },
+      "website": {
+        "operational": 288
+      }
+    },
+    "2026-12-21": {
+      "api": {
+        "operational": 288
+      },
+      "panel": {
+        "operational": 288
+      },
+      "website": {
+        "operational": 288
+      }
+    },
+    "2026-12-22": {
+      "api": {
+        "operational": 288
+      },
+      "panel": {
+        "operational": 288
+      },
+      "website": {
+        "operational": 288
+      }
+    },
+    "2026-12-23": {
+      "api": {
+        "operational": 288
+      },
+      "panel": {
+        "operational": 288
+      },
+      "website": {
+        "operational": 288
+      }
+    },
+    "2026-12-24": {
+      "api": {
+        "operational": 288
+      },
+      "panel": {
+        "operational": 288
+      },
+      "website": {
+        "operational": 288
+      }
+    },
+    "2026-12-25": {
+      "api": {
+        "operational": 288
+      },
+      "panel": {
+        "operational": 288
+      },
+      "website": {
+        "operational": 288
+      }
+    },
+    "2026-12-26": {
+      "api": {
+        "operational": 288
+      },
+      "panel": {
+        "operational": 288
+      },
+      "website": {
+        "operational": 288
+      }
+    },
+    "2026-12-27": {
+      "api": {
+        "operational": 288
+      },
+      "panel": {
+        "operational": 288
+      },
+      "website": {
+        "operational": 288
+      }
+    },
+    "2026-12-28": {
+      "api": {
+        "operational": 287
+      },
+      "panel": {
+        "operational": 287
+      },
+      "website": {
+        "operational": 287
+      }
+    },
+    "2026-12-29": {
+      "api": {
+        "operational": 288
+      },
+      "panel": {
+        "operational": 288
+      },
+      "website": {
+        "operational": 288
+      }
+    },
+    "2026-12-30": {
+      "api": {
+        "operational": 287
+      },
+      "panel": {
+        "operational": 287
+      },
+      "website": {
+        "operational": 287
+      }
+    },
+    "2026-12-31": {
+      "api": {
+        "operational": 287
+      },
+      "panel": {
+        "operational": 287
+      },
+      "website": {
+        "operational": 287
+      }
+    },
+    "2027-01-01": {
+      "api": {
+        "operational": 288
+      },
+      "panel": {
+        "operational": 288
+      },
+      "website": {
+        "operational": 288
+      }
+    },
+    "2027-01-02": {
+      "api": {
+        "operational": 213
+      },
+      "panel": {
+        "operational": 213
+      },
+      "website": {
+        "operational": 213
+      }
+    }
+  }
+}
